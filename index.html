@@ -112,6 +112,7 @@ html,body{background:#fff6e6}html.play,html.play body{background:#241a3d}
 /* Touch */
 #touch{position:fixed;inset:0;z-index:3}
 #touch button{position:absolute;width:62px;height:62px;border-radius:50%;background:#241a3d99;color:#fff;font-size:14px;padding:0;touch-action:none}
+#touch svg{display:block;margin:auto;pointer-events:none}
 #touch .f{width:88px;height:88px;background:#ff4f3acc;font-size:18px}
 #stick{position:absolute;left:26px;bottom:100px;width:120px;height:120px;border-radius:50%;background:#241a3d55;pointer-events:none}
 #stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffffffcc}
@@ -141,10 +142,10 @@ body.rot{overflow:visible;position:fixed;left:0;top:0;transform-origin:0 0}
  <div id="ammo"><div class="big"><span id="am">30</span> <small id="amx"></small></div><div id="gren"></div><div id="powT"></div></div>
 </div>
 <div id="touch" hidden><div id="stick"><i></i></div>
- <button class="f" data-b="fire" style="right:22px;bottom:92px">Feuer</button>
- <button data-b="jump" style="right:122px;bottom:74px">Sprung</button>
- <button data-b="slide" style="right:122px;bottom:146px">Rutsch</button>
- <button data-b="pow" style="right:196px;bottom:104px;width:74px;height:74px;background:#ffd02e;color:#241a3d;font-size:13px;line-height:1.05;overflow-wrap:anywhere">Kraft</button>
+ <button class="f" data-b="fire" style="right:22px;bottom:92px" aria-label="Schießen"><svg viewBox="0 0 48 48" width="58" height="58" fill="#fff"><path d="M8 20q0-10 5-15 5 5 5 15zM19 15q0-8 5-13 5 5 5 13zM30 20q0-10 5-15 5 5 5 15z"/><path d="M8 23h10v15H8zM19 18h10v20H19zM30 23h10v15H30zM7 40h12v4H7zM18 40h12v4H18zM29 40h12v4H29z"/></svg></button>
+ <button data-b="jump" style="right:120px;bottom:96px;width:80px;height:80px;background:#1f6fe0cc" aria-label="Springen"><svg viewBox="0 0 48 48" width="52" height="52" fill="#fff"><path d="M24 4 43 25H31v18H17V25H5z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></button>
+ <button data-b="slide" style="right:129px;bottom:26px">Rutsch</button>
+ <button data-b="pow" style="right:209px;bottom:99px;width:74px;height:74px;background:#ffd02e;color:#241a3d;font-size:13px;line-height:1.05;overflow-wrap:anywhere">Kraft</button>
  <button data-b="ads" style="right:28px;bottom:192px">Zielen</button>
  <button data-b="nade" style="right:102px;bottom:216px">Granate</button>
  <button data-b="reload" style="right:176px;bottom:216px">Laden</button>
