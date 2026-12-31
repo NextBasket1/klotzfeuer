@@ -111,6 +111,9 @@ html,body{background:#fff6e6}html.play,html.play body{background:#241a3d}
 #dir::before{content:"";position:absolute;left:-45px;top:-150px;width:90px;height:16px;border-radius:50% 50% 0 0;background:var(--hot)}
 #ban{left:0;right:0;top:20%;text-align:center;font-size:clamp(30px,6vw,56px);line-height:1.05}
 #ban small{display:block;font:700 18px Rubik,sans-serif}
+.mate{left:0;top:0;will-change:transform;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;text-shadow:none}
+.mate span{display:block;position:relative;background:var(--m);color:#fff;border-radius:99px;padding:5px 9px;box-shadow:0 0 0 2px #fff}
+.mate i{position:absolute;left:50%;top:50%;margin:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0;width:0;height:0;margin-top:-4px;transform-origin:50% 4px}
 .dmg{left:0;top:0;font:400 24px "Lilita One",sans-serif;will-change:transform}
 /* Touch */
 #touch{position:fixed;inset:0;z-index:3}
@@ -392,7 +395,7 @@ const FACE=[];{const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(30,1,.1
  R.setPixelRatio(1);R.setSize(144,144,false);for(let i=0;i<CH.length;i++){const o=model(i);o.gm.visible=false;o.aL.rotation.set(0,0,-.12);o.aR.rotation.set(0,0,.12);sc.add(o.g);R.setClearColor(CH[i].c2);R.clear();R.render(sc,cm);FACE.push(R.domElement.toDataURL('image/jpeg',.85));sc.remove(o.g)}R.setClearColor(0);R.setPixelRatio(pr)}
 function tag(t,c){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(256,64,g=>{g.font='700 34px Rubik,sans-serif';g.textAlign='center';g.lineWidth=8;g.strokeStyle='#241a3d';g.strokeText(t,128,42);g.fillStyle=c;g.fillText(t,128,42)})}));s.scale.set(1.8,.45,1);return s}
 function mkChar(name,color,team,isP,ch){
- const o=model(ch),g=o.g,nm=tag(name,mode==='team'?team?'#ff9a8a':'#9fd0ff':'#fff');nm.position.y=2.5;g.add(nm);
+ const o=model(ch),g=o.g,nm=tag(name,mode==='team'?team?'#ff9a8a':'#9fd0ff':'#fff');nm.position.y=2.5;g.add(nm);g.nm=nm;
  if(mode==='team'&&!demo){const t=new THREE.Mesh(new THREE.TorusGeometry(.55,.06,5,20),new THREE.MeshBasicMaterial({color:team?'#ff3d2b':'#2f8bff'}));t.rotation.x=Math.PI/2;t.position.y=.07;g.add(t)}
  g.visible=false;S.add(g);
  const e={...o,name,color:CH[ch].c,team,isP,ch,human:isP,own:true,idx:chars.length,heat:0,back:'',nc:0,pc:0,pw:0,pcd:0,slow:0,au:0,dk:[0,0,0],nm,pos:V(),vel:V(),yaw:0,pitch:0,h:1.8,hp:150,alive:false,ground:false,w:rule()==='up'?6:0,ammo:W.map(w=>w.mag),cd:0,rel:0,kills:0,deaths:0,shots:0,hits:0,slide:0,scd:0,walk:0,fl:0,resp:0,prot:0,since:9,nade:0,spin:0,streak:0,ls:0,step:0,
@@ -576,6 +579,20 @@ function view(dt){
  mfl.visible=flashT>0&&vm.visible;if(mfl.visible){mfl.position.set(0,.03,barrel[me.w]-.1).applyEuler(vm.rotation).add(vm.position);mfl.rotation.z=rnd(3);mfl.scale.setScalar(rnd(.7,1.2))}flashL.intensity=flashT>0?1.6:0;
  hud(dt,ads)}
 /* ---------- HUD ---------- */
+// Marker für echte Mitspieler, auch durch Wände; am Bildrand zeigt ein Pfeil die Richtung. Der Heiler im eigenen Team hat immer einen.
+const HEAL=CH.findIndex(c=>c.p==='Heilwelle'),mates=[...Array(10)].map(()=>{const d=document.createElement('div');d.className='mate';d.hidden=true;d.innerHTML='<i></i><span></span>';$('hud').prepend(d);return{d,a:d.firstChild,t:d.lastChild,k:''}});
+function mateMarks(){
+ cam.updateMatrixWorld();
+ for(let i=0;i<mates.length;i++){const q=mates[i],e=chars[i],ally=e&&e.team===me.team,doc=e&&e.ch===HEAL,
+   show=!!e&&e!==me&&e.alive&&!e.gone&&(state==='play'||state==='count')&&(e.human||doc&&ally)&&!(!ally&&e.ch===4&&e.pw>0);
+  if(e?.g.nm)e.g.nm.visible=!show;q.d.hidden=!show;if(!show)continue;
+  const v=v4.set(e.g.position.x,e.g.position.y+e.h+.75,e.g.position.z).applyMatrix4(cam.matrixWorldInverse),vx=v.x,vy=v.y,front=v.z<-.1;v.applyMatrix4(cam.projectionMatrix);
+  let x=(v.x+1)/2*FW-bl,y=(1-v.y)/2*FH-bt,rot2=0,far=14;const off=!front||x<40||x>VW-40||y<30||y>VH-20;
+  if(off){const a=Math.atan2(-vy,vx);x=VW/2+Math.cos(a)*VW*.33;y=VH/2+Math.sin(a)*VH*.27;rot2=a-Math.PI/2;far=Math.min((q.w||50)/Math.max(.01,Math.abs(Math.cos(a))),12/Math.max(.01,Math.abs(Math.sin(a))))+5}else y-=24;
+  q.d.style.opacity=Math.abs(x-VW/2)<90&&Math.abs(y-VH/2)<45?.45:1;
+  const k=e.name+'|'+Math.round(e.pos.distanceTo(me.pos))+'|'+(doc?1:0)+(ally?1:0);
+  if(k!==q.k){q.k=k;q.t.textContent=(doc?'✚ ':'')+e.name+' '+Math.round(e.pos.distanceTo(me.pos))+' m';q.d.style.setProperty('--m',!ally?'#d8321f':doc?'#0c8a43':'#1f6fe0');q.w=q.d.offsetWidth/2}
+  q.a.style.transform=`rotate(${rot2}rad) translateY(${far}px)`;q.d.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}
 const dmgs=[...Array(16)].map(()=>{const d=document.createElement('div');d.className='dmg';d.hidden=true;$('hud').append(d);return{d,l:0,p:V()}});let di=0;
 function dmgText(p,n,h){const r=dmgs.find(x=>x.l>.55&&x.p.distanceTo(p)<1.2);if(r){r.n+=n;r.l=.8;r.d.textContent=r.n;if(h)r.d.style.color='#ffd02e';return}const q=dmgs[di++%16];q.p.copy(p);q.p.x+=rnd(-.3,.3);q.l=.8;q.n=n;q.d.textContent=n;q.d.style.color=h?'#ffd02e':'#fff';q.d.hidden=false}
 function banner(a,b,t){if(demo)return;const e=$('ban');e.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;e.append(s)}banT=t}
@@ -597,7 +614,8 @@ function hud(dt,ads){
  markT-=dt;$('mark').style.opacity=markT>0?1:0;$('mark').style.transform=`scale(${1+Math.max(0,markT)*3})`;hurtT=Math.max(0,hurtT-dt*1.6);$('hurt').style.opacity=Math.max(hurtT*.8,me.alive&&hp<45?.35:0);
  dirT-=dt;$('dir').style.opacity=Math.max(0,dirT);if(dirT>0){const a=Math.atan2(-(hitDir.x-me.pos.x),-(hitDir.z-me.pos.z));$('dir').style.transform=`rotate(${me.yaw-a}rad)`}
  if(banT>0&&(banT-=dt)<=0)$('ban').textContent='';if(!me.alive&&mode!=='duel'&&state==='play'){banner(me.by===me?'Eigentor!':'Erwischt von '+me.by.name,'Weiter in '+Math.max(1,Math.ceil(me.resp)),.1)}
- for(const q of dmgs)if(q.l>0){q.l-=dt;q.p.y+=dt*1.3;v4.copy(q.p).project(cam);if(v4.z>1||q.l<=0){q.d.hidden=true;if(q.l<=0)continue}else q.d.hidden=false;q.d.style.transform=`translate(${(v4.x+1)/2*FW-bl}px,${(1-v4.y)/2*FH-bt}px) translate(-50%,-50%) scale(${.8+q.l*.6})`;q.d.style.opacity=Math.min(1,q.l*3)}}
+ for(const q of dmgs)if(q.l>0){q.l-=dt;q.p.y+=dt*1.3;v4.copy(q.p).project(cam);if(v4.z>1||q.l<=0){q.d.hidden=true;if(q.l<=0)continue}else q.d.hidden=false;q.d.style.transform=`translate(${(v4.x+1)/2*FW-bl}px,${(1-v4.y)/2*FH-bt}px) translate(-50%,-50%) scale(${.8+q.l*.6})`;q.d.style.opacity=Math.min(1,q.l*3)}
+ mateMarks()}
 
 const can=$('c');let rot=false,VW=innerWidth,VH=innerHeight,ios=isTouch&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 // iPhone: Die App legt die Seite nach innen. Die Spielwelt wird deshalb bl/bt/br Pixel über die Seite hinaus gezeichnet; Mitte und Knöpfe bleiben.
