@@ -117,13 +117,14 @@ html,body{background:#fff6e6}html.play,html.play body{background:#241a3d}
 #stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffffffcc}
 @media(max-width:1180px){#slots .on span{display:none}#slots{bottom:12px}#hp{bottom:62px}#ammo{bottom:62px}}
 .t #ammo{bottom:auto;top:10px;margin-top:env(safe-area-inset-top)}.t #ammo .big{font-size:34px}.t #gren,.t #powT{display:none}.t #hp{bottom:14px;width:26vw}.t #slots div{padding:9px 11px}.t #feed{top:12px;right:130px}.t #ban{top:27%}
-@media(max-height:600px){h1{order:-3;font-size:38px}.panel>.go{order:-2;min-height:56px}#online{order:-1}.t #feed{font-size:12px;right:auto;left:122px;justify-items:start;margin-left:env(safe-area-inset-left)}.t #feed div{max-width:calc(50vw - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t #feed div:nth-last-child(n+4){display:none}}
+@media(max-height:600px){h1{order:-3;font-size:38px}.panel>.go{order:-2;min-height:56px}#online{order:-1}.t #feed{font-size:12px;top:52px;right:20px}.t #feed div{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t #feed div:nth-last-child(n+3){display:none}.t #ban{font-size:30px}.t #ban small{font-size:16px}}
 @media(max-width:560px){body:not(.rot) #ban{top:27%}body:not(.rot) #feed,body:not(.rot) #lead{top:62px}.t:not(.rot) #hp{bottom:60px}.t:not(.rot) #ammo{top:62px}.t:not(.rot) #feed{top:112px;right:14px}}
+html.app,html.app body{overflow:visible}html.app body:not(.rot){position:absolute;left:0;top:0;transform:translateZ(0)}
 /* Handy hochkant: Spiel liegt quer. Links im Bild ist oben am Handy. */
 body.rot{overflow:visible;position:fixed;left:0;top:0;transform-origin:0 0}
-.rot #hp{width:190px}.rot #ban{font-size:44px}
-.rot #feed{top:12px;right:auto;left:122px;justify-items:start;font-size:12px;margin-left:env(safe-area-inset-top)}
-.rot #feed div{max-width:calc(50vh - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rot #feed div:nth-last-child(n+4){display:none}
+.rot #hp{width:190px}.rot #ban{font-size:30px}.rot #ban small{font-size:16px}.rot #nxt{font-size:13px}.rot #touch [data-b=pause]{top:12px!important}html.app body.rot{position:absolute}
+.rot #feed{top:52px;right:20px;font-size:12px;margin-right:env(safe-area-inset-bottom)}
+.rot #feed div{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rot #feed div:nth-last-child(n+3){display:none}
 .rot #lead,.rot #hp{margin-left:env(safe-area-inset-top)}.rot #ammo{margin-right:env(safe-area-inset-bottom);margin-top:0}
 .rot #lead,.rot #feed,.rot #score{margin-top:0}.rot #hp,.rot #slots{margin-bottom:0}
 .rot #touch button:not([data-b=pause]){margin-right:env(safe-area-inset-bottom);margin-bottom:0}
@@ -597,10 +598,15 @@ const can=$('c');let rot=false,VW=innerWidth,VH=innerHeight,ios=isTouch&&/iPhone
 let FW=VW,FH=VH,bl=0,bt=0;
 const camView=c=>c.setViewOffset(VW,VH,-bl,-bt,FW,FH);
 // Hochkant auf dem Handy: ganze Seite um 90 Grad drehen, solange gespielt wird
-const px=e=>rot?e.clientY:e.clientX,py=e=>rot?innerWidth-e.clientX:e.clientY;
-function size(){rot=isTouch&&!demo&&innerHeight>innerWidth;VW=rot?innerHeight:innerWidth;VH=rot?innerWidth:innerHeight;const b=document.body;b.classList.toggle('rot',rot);b.style.width=rot?VW+'px':'';b.style.height=rot?VH+'px':'';b.style.transform=rot?`translateX(${innerWidth}px) rotate(90deg)`:'';
+const px=e=>rot?e.clientY:e.clientX,py=e=>rot?VH-e.clientX:e.clientY;
+// Vom Home-Bildschirm gestartet meldet iOS die Seite um die Statusleiste zu kurz: dann zählt die echte Bildschirmgröße.
+const app=ios&&navigator.standalone===true;
+if(app)document.addEventListener('touchmove',e=>{if(!demo&&e.cancelable&&!e.target.closest?.('.sheet'))e.preventDefault()},{passive:false});
+function size(){let IW=innerWidth,IH=innerHeight;if(app&&!demo){const p=IH>IW,a=p?screen.width:screen.height,b=p?screen.height:screen.width;if(a-IW<130)IW=Math.max(IW,a);if(b-IH<130)IH=Math.max(IH,b)}
+ const h=document.documentElement,full=app&&!demo;h.classList.toggle('app',full);h.style.height=full?IH+'px':'';if(full)scrollTo(0,0);
+ rot=isTouch&&!demo&&IH>IW;VW=rot?IH:IW;VH=rot?IW:IH;const b=document.body;b.classList.toggle('rot',rot);b.style.width=rot||full?VW+'px':'';b.style.height=rot||full?VH+'px':'';b.style.transform=rot?`translateX(${IW}px) rotate(90deg)`:'';
  bl=bt=0;let br=0;document.documentElement.classList.toggle('play',!demo);
- if(ios&&!demo){const L=Math.max(screen.width,screen.height),K=Math.min(screen.width,screen.height),cap=v=>clamp(Math.round(v),0,150);
+ if(ios&&!demo&&!app){const L=Math.max(screen.width,screen.height),K=Math.min(screen.width,screen.height),cap=v=>clamp(Math.round(v),0,150);
   if(rot)bl=br=cap(L-innerHeight);else if(innerWidth>innerHeight){bl=br=cap((L-innerWidth)/2);bt=cap(K-innerHeight)}}
  FW=VW+bl+br;FH=VH+bt;can.style.cssText=`left:${-bl}px;top:${-bt}px;right:auto;bottom:auto;width:${FW}px;height:${FH}px`;
  R.setSize(FW,FH,false);camView(cam);camView(vcam);vcam.fov=cam.aspect<1?75:60;cam.updateProjectionMatrix();vcam.updateProjectionMatrix()}
