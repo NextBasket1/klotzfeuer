@@ -179,8 +179,7 @@ body.rot{overflow:visible;position:fixed;left:0;top:0;transform-origin:0 0}
  <button class="go" id="again">Noch eine Runde</button><button class="plain" id="toMenu">Zum Menü</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="lobby.js"></script>
+<script src="lobby.js?v=2"></script>
 <script>
 const $=i=>document.getElementById(i), V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pick=a=>a[Math.random()*a.length|0];
