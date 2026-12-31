@@ -579,19 +579,19 @@ function view(dt){
  mfl.visible=flashT>0&&vm.visible;if(mfl.visible){mfl.position.set(0,.03,barrel[me.w]-.1).applyEuler(vm.rotation).add(vm.position);mfl.rotation.z=rnd(3);mfl.scale.setScalar(rnd(.7,1.2))}flashL.intensity=flashT>0?1.6:0;
  hud(dt,ads)}
 /* ---------- HUD ---------- */
-// Marker für echte Mitspieler, auch durch Wände; am Bildrand zeigt ein Pfeil die Richtung. Der Heiler im eigenen Team hat immer einen.
+// Marker nur für echte Mitspieler im eigenen Team, auch durch Wände; am Bildrand zeigt ein Pfeil die Richtung. Der Heiler ist grün.
 const HEAL=CH.findIndex(c=>c.p==='Heilwelle'),mates=[...Array(10)].map(()=>{const d=document.createElement('div');d.className='mate';d.hidden=true;d.innerHTML='<i></i><span></span>';$('hud').prepend(d);return{d,a:d.firstChild,t:d.lastChild,k:''}});
 function mateMarks(){
  cam.updateMatrixWorld();
  for(let i=0;i<mates.length;i++){const q=mates[i],e=chars[i],ally=e&&e.team===me.team,doc=e&&e.ch===HEAL,
-   show=!!e&&e!==me&&e.alive&&!e.gone&&(state==='play'||state==='count')&&(e.human||doc&&ally)&&!(!ally&&e.ch===4&&e.pw>0);
+   show=!!e&&e!==me&&e.alive&&!e.gone&&(state==='play'||state==='count')&&e.human&&ally;
   if(e?.g.nm)e.g.nm.visible=!show;q.d.hidden=!show;if(!show)continue;
   const v=v4.set(e.g.position.x,e.g.position.y+e.h+.75,e.g.position.z).applyMatrix4(cam.matrixWorldInverse),vx=v.x,vy=v.y,front=v.z<-.1;v.applyMatrix4(cam.projectionMatrix);
   let x=(v.x+1)/2*FW-bl,y=(1-v.y)/2*FH-bt,rot2=0,far=14;const off=!front||x<40||x>VW-40||y<30||y>VH-20;
   if(off){const a=Math.atan2(-vy,vx);x=VW/2+Math.cos(a)*VW*.33;y=VH/2+Math.sin(a)*VH*.27;rot2=a-Math.PI/2;far=Math.min((q.w||50)/Math.max(.01,Math.abs(Math.cos(a))),12/Math.max(.01,Math.abs(Math.sin(a))))+5}else y-=24;
   q.d.style.opacity=Math.abs(x-VW/2)<90&&Math.abs(y-VH/2)<45?.45:1;
-  const k=e.name+'|'+Math.round(e.pos.distanceTo(me.pos))+'|'+(doc?1:0)+(ally?1:0);
-  if(k!==q.k){q.k=k;q.t.textContent=(doc?'✚ ':'')+e.name+' '+Math.round(e.pos.distanceTo(me.pos))+' m';q.d.style.setProperty('--m',!ally?'#d8321f':doc?'#0c8a43':'#1f6fe0');q.w=q.d.offsetWidth/2}
+  const k=e.name+'|'+Math.round(e.pos.distanceTo(me.pos))+'|'+(doc?1:0);
+  if(k!==q.k){q.k=k;q.t.textContent=(doc?'✚ ':'')+e.name+' '+Math.round(e.pos.distanceTo(me.pos))+' m';q.d.style.setProperty('--m',doc?'#0c8a43':'#1f6fe0');q.w=q.d.offsetWidth/2}
   q.a.style.transform=`rotate(${rot2}rad) translateY(${far}px)`;q.d.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}
 const dmgs=[...Array(16)].map(()=>{const d=document.createElement('div');d.className='dmg';d.hidden=true;$('hud').append(d);return{d,l:0,p:V()}});let di=0;
 function dmgText(p,n,h){const r=dmgs.find(x=>x.l>.55&&x.p.distanceTo(p)<1.2);if(r){r.n+=n;r.l=.8;r.d.textContent=r.n;if(h)r.d.style.color='#ffd02e';return}const q=dmgs[di++%16];q.p.copy(p);q.p.x+=rnd(-.3,.3);q.l=.8;q.n=n;q.d.textContent=n;q.d.style.color=h?'#ffd02e':'#fff';q.d.hidden=false}
